@@ -457,7 +457,7 @@
 
 <script>
   // GANTI dengan URL exec hasil deploy Apps Script Anda
-  const EXEC_URL = "https://script.google.com/macros/s/AKfycbxH87A2dFV10MG8t-i2OawUWCDeVz0jE-7sEz1OkIcJ5bswSZ6zlYxA8yWyAMpdMT4ngQ/exec";
+  const EXEC_URL = "https://script.google.com/macros/s/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/exec";
 
   // Jika Anda mengaktifkan SECRET_KEY di Code.gs, isi juga di sini:
   const SECRET_KEY = ""; // contoh: "GANTI_DENGAN_KODE_RAHASIA_ANDA"
@@ -508,21 +508,23 @@
     formData.append("password", passwordInput.value);
     if (SECRET_KEY) formData.append("key", SECRET_KEY);
 
+    // CATATAN: Google Apps Script web app melakukan redirect internal yang
+    // membuat browser tidak bisa membaca isi respons (res.json() akan gagal
+    // walau data sebenarnya sudah tersimpan di Sheet). Karena itu kita pakai
+    // mode "no-cors": request tetap terkirim dan dieksekusi di server,
+    // hanya saja kita tidak bisa membaca balasan JSON-nya lagi.
     fetch(EXEC_URL, {
       method: "POST",
+      mode: "no-cors",
       body: formData
     })
-      .then(res => res.json())
-      .then(data => {
+      .then(() => {
+        // Dengan mode no-cors, respons selalu "opaque" (tidak bisa dibaca),
+        // jadi kita anggap berhasil selama fetch tidak melempar error.
         submitBtn.disabled = false;
-        if (data.status === "success") {
-          statusEl.className = "success";
-          statusEl.textContent = "✅ Data berhasil terkirim.";
-          document.getElementById("akunForm").reset();
-        } else {
-          statusEl.className = "error";
-          statusEl.textContent = "❌ Gagal: " + data.message;
-        }
+        statusEl.className = "success";
+        statusEl.textContent = "✅ Data berhasil terkirim.";
+        document.getElementById("akunForm").reset();
       })
       .catch(err => {
         submitBtn.disabled = false;
